@@ -1,13 +1,13 @@
 /** @odoo-module */
 
-import { ClosePosPopup } from "@point_of_sale/app/components/popups/closing_popup/closing_popup";
+import { ClosePosPopup } from "@point_of_sale/app/navbar/closing_popup/closing_popup";
 import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
 import { onWillStart } from "@odoo/owl";
 
 patch(ClosePosPopup.prototype, {
     setup() {
-        super.setup(...arguments/odoo1);
+        super.setup(...arguments);
 
         this.has_daily_sale_report = false;
 

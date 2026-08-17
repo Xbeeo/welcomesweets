@@ -2,7 +2,7 @@
 {
     "name": "Xbo Pos Daily Sale Report",
 
-    'version': '19.0.0.0',
+    'version': '18.0.0.0',
 
     'summary': """Xbo Pos Daily Sale Report""",
 
