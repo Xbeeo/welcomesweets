@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<odoo>
+    <data>
+
+        <template id="performance_analysis_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <t t-foreach="docs" t-as="o">
+                        <div class="page">
+                            <table class="table table-borderless" style="color: black">
+                                <tr>
+                                    <td style="width: 20%; font-weight: bold; padding: 0px;">Employee Name</td>
+                                    <td style="width: 80%">
+                                        <t t-esc="o.employee_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; width: 20%; padding: 0px;">Department</td>
+                                    <td style="width: 80%">
+                                        <t t-esc="o.department_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; width: 20%; padding: 0px;">Tenure</td>
+                                    <td style="width: 80%">
+                                        <t t-esc="o.date_from.strftime('%d-%m-%Y')"/>
+                                        <b>to</b>
+                                        <t t-esc="o.date_to.strftime('%d-%m-%Y')"/>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table class="table table-bordered" style="font-size:14px; border: 1px solid black">
+                                <thead>
+                                    <tr>
+                                        <td style="font-weight: bold" class="text-center">Date</td>
+                                        <td style="font-weight: bold;" class="text-start">Employee Name</td>
+                                        <td style="font-weight: bold;" class="text-start">Department</td>
+                                        <td style="font-weight: bold;" class="text-start">Task Assigned</td>
+                                        <td style="font-weight: bold;" class="text-center">Task Status</td>
+                                        <td style="font-weight: bold;" class="text-center">Schedule</td>
+                                        <td style="font-weight: bold;" class="text-start">Remarks</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="performances"
+                                       t-value="env['performance.analysis'].search([('employee_id', '=', o.employee_id.id), ('date', '&gt;=', o.date_from),
+                                       ('date', '&lt;=', o.date_to)])"/>
+
+                                    <t t-foreach="performances" t-as="performance">
+                                        <tr>
+                                            <td class="text-center">
+                                                <t t-esc="performance.date.strftime('%d-%m-%Y')"/>
+                                            </td>
+                                            <td class="text-start">
+                                                <t t-esc="performance.employee_id.name"/>
+                                            </td>
+                                            <td class="text-start">
+                                                <t t-esc="performance.department_id.name"/>
+                                            </td>
+                                            <td class="text-start">
+                                                <t t-esc="performance.employee_task_id.name"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <t t-esc="performance.task_status.name"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <t t-esc="performance.employee_schedule_id.name"/>
+                                            </td>
+                                            <td class="text-start">
+                                                <t t-esc="performance.remarks"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

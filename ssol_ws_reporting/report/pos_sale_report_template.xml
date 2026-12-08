@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<odoo>
+    <data>
+        <template id="sale_order_thermal_template">
+            <t t-call="web.html_container">
+                <t t-call="web.basic_layout">
+                    <t t-foreach="docs" t-as="o">
+                        <t t-set="categories" t-value="o.lines.mapped('product_id.categ_id').sorted(key=lambda c: c.name)"/>
+
+                        <div class="page" style="color:black" t-foreach="categories" t-as="category">
+                            <div style="width:33%">
+                                <div style="width: 100%;">
+                                        <div t-if="o.company_id" style="font-weight: bold;text-align: center;">
+                                            <span t-out="o.company_id.name"/>
+                                        </div>
+                                        <div style="margin-bottom: 7px; padding:0; text-align: center; font-weight: bold; font-size: 14px;">
+                                            Order Ref: <t t-esc="o.name"/>
+                                        </div>
+
+                                        <table class="table table-bordered table-sm" style="margin-top: 0; padding-top: 0; font-weight: bold; color: black; border: 0px solid black;">
+
+
+                                            <tr style="font-size: 13px">
+                                                <td style="width:35%; text-align: left;">Order Date</td>
+                                                <td style="width:75%; text-align: left">
+                                                    <t t-esc="o.date_order.strftime('%d-%m-%Y')"/>
+                                                </td>
+                                            </tr>
+                                            <tr style="font-size: 13px">
+                                                <td style="width:35%; text-align: left">Session ID</td>
+                                                <td style="width:75%; text-align: left">
+                                                    <t t-esc="o.session_id.name"/>
+                                                </td>
+                                            </tr>
+                                            <tr style="font-size: 13px">
+                                                <td style="width:35%; text-align: left">Customer</td>
+                                                <td style="width:75%; text-align: left">
+                                                    <t t-esc="o.partner_id.name"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <div style="margin-bottom: 7px; text-align: center; font-weight: bold; font-size: 14px">
+                                            Category : <t t-esc="category.name"/>
+                                        </div>
+
+                                        <table class="table table-bordered"
+                                               style="font-size: 13px; border: 0px solid black; table-layout: fixed">
+                                            <thead>
+                                                <tr style="line-height: 0.5">
+                                                    <th style="width:50%; text-align: center; font-weight: bold;">Product</th>
+                                                    <th style="width:20%; text-align: center; font-weight: bold;">Qty</th>
+                                                    <th style="width:30%; text-align: center; font-weight: bold;">Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="o.lines.filtered(lambda line: line.product_id.categ_id == category)"
+                                                   t-as="order_line">
+                                                    <tr style="line-height: 0.5; font-size: 13px;font-weight: bold;">
+                                                        <td style="width:50%; text-align: center; ">
+                                                            <span t-out="order_line.full_product_name"/>
+                                                        </td>
+                                                        <td style="width:20%; text-align: center">
+                                                            <span t-out="order_line.qty"
+                                                            t-options="{'widget': 'float', 'precision': 1}"/>
+                                                        </td>
+                                                        <td style="width:30%; text-align: center">
+                                                            <span t-out="order_line.price_subtotal_incl"
+                                                                  t-options="{'widget': 'float', 'precision': 1}"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                        <p style="page-break-before:always;"> </p>
+
+<!--                                    </t>-->
+                                </div>
+
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="pos_sale">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="lang" t-value="o.partner_id.lang"/>
+                    <t t-call="ssol_ws_reporting.sale_order_thermal_template"
+                       t-lang="lang"/>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

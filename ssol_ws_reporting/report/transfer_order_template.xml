@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_transfer_order_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <h2 class="text-center"
+                            style="font-weight: bold; margin-bottom: 25px;">
+                            Transfer Order Report
+                        </h2>
+
+                        <!-- Report Information -->
+
+                        <table style="width: 100%; margin-bottom: 20px;
+                                      border-collapse: collapse;">
+
+                            <tr>
+                                <td style="width: 15%; padding: 6px;">
+                                    <strong>Date From:</strong>
+                                </td>
+                                <td style="width: 35%; padding: 6px;">
+                                    <span t-field="o.date_from"/>
+                                </td>
+
+                                <td style="width: 15%; padding: 6px;">
+                                    <strong>Warehouse From:</strong>
+                                </td>
+                                <td style="width: 35%; padding: 6px;">
+                                    <span t-field="o.warehouse_from_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding: 6px;">
+                                    <strong>Date To:</strong>
+                                </td>
+                                <td style="padding: 6px;">
+                                    <span t-field="o.date_to"/>
+                                </td>
+
+                                <td style="padding: 6px;">
+                                    <strong>Warehouse To:</strong>
+                                </td>
+                                <td style="padding: 6px;">
+                                    <span t-field="o.warehouse_to_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding: 6px;">
+                                    <strong>Print Date Time:</strong>
+                                </td>
+                                <td style="padding: 6px;">
+                                    <span t-esc="print_datetime"/>
+                                </td>
+
+                                <td style="padding: 6px;">
+                                    <strong>Printed By:</strong>
+                                </td>
+                                <td style="padding: 6px;">
+                                    <span t-esc="printed_by"/>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <!-- Report Lines -->
+
+                        <table class="table table-sm"
+                               style="width: 100%; border-collapse: collapse;
+                                      font-size: 12px;">
+
+                            <thead>
+                                <tr style="background-color: #e8e8e8;
+                                           border-top: 1px solid black;
+                                           border-bottom: 1px solid black;">
+
+                                    <th style="padding: 8px; text-align: center;">
+                                        Sr
+                                    </th>
+
+                                    <th style="padding: 8px; text-align: left;">
+                                        Product
+                                    </th>
+
+                                    <th style="padding: 8px; text-align: right;">
+                                        Order Qty
+                                    </th>
+
+                                    <th style="padding: 8px; text-align: right;">
+                                        Delivered Qty
+                                    </th>
+
+                                    <th style="padding: 8px; text-align: right;">
+                                        Unit Sale Price
+                                    </th>
+
+                                    <th style="padding: 8px; text-align: right;">
+                                        Total Amount
+                                    </th>
+
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <t t-if="lines">
+
+                                    <t t-foreach="lines" t-as="line">
+
+                                        <tr style="border-bottom: 1px solid #ddd;">
+
+                                            <td style="padding: 7px; text-align: center;">
+                                                <span t-esc="line['sr']"/>
+                                            </td>
+
+                                            <td style="padding: 7px;">
+                                                <span t-esc="line['product']"/>
+                                            </td>
+
+                                            <td style="padding: 7px; text-align: right;">
+                                                <span t-esc="format_number(line['order_qty'])"/>
+                                            </td>
+
+                                            <td style="padding: 7px; text-align: right;">
+                                                <span t-esc="format_number(line['delivered_qty'])"/>
+                                            </td>
+
+                                            <td style="padding: 7px; text-align: right;">
+                                                <span t-esc="format_number(line['price'])"/>
+                                            </td>
+
+                                            <td style="padding: 7px; text-align: right;">
+                                                <span t-esc="format_number(line['amount'])"/>
+                                            </td>
+
+                                        </tr>
+
+                                    </t>
+
+                                </t>
+
+                                <t t-else="">
+                                    <tr>
+                                        <td colspan="6"
+                                            style="text-align: center; padding: 20px;">
+                                            No transfer records found.
+                                        </td>
+                                    </tr>
+                                </t>
+
+                            </tbody>
+
+                            <!-- Grand Total -->
+
+                            <tfoot>
+                                <tr style="border-top: 2px solid black;
+                                           font-weight: bold;">
+
+                                    <td colspan="2"
+                                        style="padding: 9px; text-align: right;">
+                                        Grand Total
+                                    </td>
+
+                                    <td style="padding: 9px; text-align: right;">
+                                        <span t-esc="format_number(total_order_qty)"/>
+                                    </td>
+
+                                    <td style="padding: 9px; text-align: right;">
+                                        <span t-esc="format_number(total_delivered_qty)"/>
+                                    </td>
+
+                                    <td></td>
+
+                                    <td style="padding: 9px; text-align: right;">
+                                        <span t-esc="format_number(total_amount)"/>
+                                    </td>
+
+                                </tr>
+                            </tfoot>
+
+                        </table>
+
+                    </div>
+
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

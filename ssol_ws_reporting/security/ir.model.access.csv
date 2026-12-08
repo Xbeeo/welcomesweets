@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_performance_report,performance.report,model_performance_report,base.group_user,1,1,1,1
+access_department_report,department.report,model_department_report,base.group_user,1,1,1,1
+access_pos_analytic_report,pos.analytic.report,model_pos_analytic_report,base.group_user,1,1,1,1
+access_transfer_order_report_wizard,access.transfer.order.report.wizard,model_transfer_order_report_wizard,base.group_user,1,1,1,1

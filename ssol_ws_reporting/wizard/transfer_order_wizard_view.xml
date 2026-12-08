@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_transfer_order_report_wizard_form"
+            model="ir.ui.view">
+
+        <field name="name">transfer.order.report.wizard.form</field>
+        <field name="model">transfer.order.report.wizard</field>
+
+        <field name="arch" type="xml">
+            <form string="Transfer Order Report">
+
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+
+                    <group>
+                        <field name="warehouse_from_id"/>
+                        <field name="warehouse_to_id"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_print_report"
+                            string="Print PDF"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+
+            </form>
+        </field>
+
+    </record>
+
+    <record id="action_transfer_order_report_wizard"
+            model="ir.actions.act_window">
+
+        <field name="name">Transfer Order Report</field>
+        <field name="res_model">transfer.order.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+
+    </record>
+
+    <menuitem id="menu_transfer_order_report"
+              name="Transfer Order Report"
+              parent="stock.menu_warehouse_report"
+              action="action_transfer_order_report_wizard"
+              sequence="50"/>
+
+</odoo>
