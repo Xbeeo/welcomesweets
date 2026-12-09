@@ -94,6 +94,8 @@ class TransferOrderReport(models.AbstractModel):
         )
 
         # Group move lines by stock move
+
+        # Group move lines by Product + From Warehouse + To Warehouse
         move_data = {}
 
         for line in move_lines:
@@ -103,15 +105,36 @@ class TransferOrderReport(models.AbstractModel):
             if not move:
                 continue
 
-            if move.id not in move_data:
-                move_data[move.id] = {
+            # Identify source and destination warehouses
+            from_warehouse = self.env['stock.warehouse'].search([
+                ('lot_stock_id', 'parent_of', line.location_id.id)
+            ], limit=1)
+
+            to_warehouse = self.env['stock.warehouse'].search([
+                ('lot_stock_id', 'parent_of', line.location_dest_id.id)
+            ], limit=1)
+
+            # Grouping key
+            key = (
+                move.product_id.id,
+                from_warehouse.id,
+                to_warehouse.id,
+                move.product_uom.id,
+            )
+
+            if key not in move_data:
+                move_data[key] = {
                     'product': move.product_id.display_name,
-                    'order_qty': move.product_uom_qty,
+                    'order_qty': 0.0,
                     'delivered_qty': 0.0,
                     'uom': move.product_uom.name,
                     'price': move.product_id.standard_price,
                 }
 
+            # Sum order quantity
+            move_data[key]['order_qty'] += move.product_uom_qty
+
+            # Convert delivered quantity into move UOM
             delivered_qty = line.quantity
 
             if line.product_uom_id and move.product_uom:
@@ -120,7 +143,32 @@ class TransferOrderReport(models.AbstractModel):
                     move.product_uom,
                 )
 
-            move_data[move.id]['delivered_qty'] += delivered_qty
+            move_data[key]['delivered_qty'] += delivered_qty
+
+        report_lines = []
+
+        total_order_qty = 0.0
+        total_delivered_qty = 0.0
+        total_amount = 0.0
+
+        for index, values in enumerate(move_data.values(), start=1):
+
+            amount = values['delivered_qty'] * values['price']
+
+            report_lines.append({
+                'sr': index,
+                'product': values['product'],
+                'order_qty': values['order_qty'],
+                'delivered_qty': values['delivered_qty'],
+                'uom': values['uom'],
+                'price': values['price'],
+                'amount': amount,
+            })
+
+            total_order_qty += values['order_qty']
+            total_delivered_qty += values['delivered_qty']
+            total_amount += amount
+
 
         report_lines = []
 
