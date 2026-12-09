@@ -17,9 +17,21 @@
                     </group>
 
                     <group>
-                        <field name="warehouse_from_id"/>
-                        <field name="warehouse_to_id"/>
+                        <field name="warehouse_from_id"
+                               widget="many2many_tags"/>
+
+                        <field name="warehouse_to_id"
+                               widget="many2many_tags"/>
                     </group>
+                </group>
+
+                <group string="Product Filters">
+                    <field name="category_id"
+                           widget="many2many_tags"/>
+
+                    <field name="product_id"
+                           widget="many2many_tags"
+                           domain="[('categ_id', 'in', category_id)] if category_id else []"/>
                 </group>
 
                 <footer>

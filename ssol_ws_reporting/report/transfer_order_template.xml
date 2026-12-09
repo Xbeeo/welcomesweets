@@ -52,6 +52,24 @@
 
                             <tr>
                                 <td style="padding: 6px;">
+                                    <strong>Category:</strong>
+                                </td>
+                                <td style="padding: 6px;" colspan="3">
+                                    <span t-esc="', '.join(o.category_id.mapped('display_name')) or 'All Categories'"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding: 6px;">
+                                    <strong>Products:</strong>
+                                </td>
+                                <td style="padding: 6px;" colspan="3">
+                                    <span t-esc="', '.join(o.product_id.mapped('display_name')) or 'All Products'"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding: 6px;">
                                     <strong>Print Date Time:</strong>
                                 </td>
                                 <td style="padding: 6px;">
@@ -96,7 +114,7 @@
                                     </th>
 
                                     <th style="padding: 8px; text-align: right;">
-                                        Unit Sale Price
+                                        Unit Cost Price
                                     </th>
 
                                     <th style="padding: 8px; text-align: right;">

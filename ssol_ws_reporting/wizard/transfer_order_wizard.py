@@ -17,17 +17,39 @@ class TransferOrderReportWizard(models.TransientModel):
         required=True,
     )
 
-    warehouse_from_id = fields.Many2one(
+    warehouse_from_id = fields.Many2many(
         'stock.warehouse',
+        'transfer_order_warehouse_from_rel',
+        'wizard_id',
+        'warehouse_id',
         string='Warehouse From',
-        required=True,
     )
 
-    warehouse_to_id = fields.Many2one(
+    warehouse_to_id = fields.Many2many(
         'stock.warehouse',
+        'transfer_order_warehouse_to_rel',
+        'wizard_id',
+        'warehouse_id',
         string='Warehouse To',
-        required=True,
     )
+
+    category_id = fields.Many2many(
+        'product.category',
+        string='Product Categories',
+    )
+
+    product_id = fields.Many2many(
+        'product.product',
+        string='Products',
+        domain="[('categ_id', 'in', category_id)] if category_id else []",
+    )
+
+    @api.onchange('category_id')
+    def _onchange_category_id(self):
+        if self.category_id:
+            self.product_id = self.product_id.filtered(
+                lambda p: p.categ_id in self.category_id
+            )
 
     def action_print_report(self):
         self.ensure_one()
@@ -37,17 +59,17 @@ class TransferOrderReportWizard(models.TransientModel):
                 _('Date From cannot be greater than Date To.')
             )
 
-        if self.warehouse_from_id == self.warehouse_to_id:
+        if self.warehouse_from_id & self.warehouse_to_id:
             raise UserError(
-                _('Warehouse From and Warehouse To must be different.')
+                _('Same warehouse cannot be selected in both fields.')
             )
 
-        if not self.warehouse_from_id.lot_stock_id:
+        if any(not warehouse.lot_stock_id for warehouse in self.warehouse_from_id):
             raise UserError(
                 _('Default stock location is not configured for Warehouse From.')
             )
 
-        if not self.warehouse_to_id.lot_stock_id:
+        if any(not warehouse.lot_stock_id for warehouse in self.warehouse_to_id):
             raise UserError(
                 _('Default stock location is not configured for Warehouse To.')
             )

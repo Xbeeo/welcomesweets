@@ -1,7 +1,7 @@
 
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 
 
 class TransferOrderReport(models.AbstractModel):
@@ -28,31 +28,72 @@ class TransferOrderReport(models.AbstractModel):
             wizard.date_to + timedelta(days=1)
         )
 
+        # Get selected warehouse stock locations
+        from_locations = wizard.warehouse_from_id.mapped(
+            'lot_stock_id'
+        )
+
+        to_locations = wizard.warehouse_to_id.mapped(
+            'lot_stock_id'
+        )
+
+        if not from_locations or not to_locations:
+            raise UserError(
+                _('Please select Warehouse From and Warehouse To.')
+            )
+
+        if any(not warehouse.lot_stock_id for warehouse in wizard.warehouse_from_id):
+            raise UserError(
+                _('Default stock location is not configured for Warehouse From.')
+            )
+
+        if any(not warehouse.lot_stock_id for warehouse in wizard.warehouse_to_id):
+            raise UserError(
+                _('Default stock location is not configured for Warehouse To.')
+            )
+
         domain = [
             ('state', '=', 'done'),
             ('date', '>=', date_from),
             ('date', '<', date_to),
+
+            # Multiple Source Warehouses
             (
                 'location_id',
                 'child_of',
-                wizard.warehouse_from_id.lot_stock_id.id
+                from_locations.ids
             ),
+
+            # Multiple Destination Warehouses
             (
                 'location_dest_id',
                 'child_of',
-                wizard.warehouse_to_id.lot_stock_id.id
+                to_locations.ids
             ),
         ]
+
+        # Category Filter
+        if wizard.category_id:
+            domain.append((
+                'product_id.categ_id',
+                'in',
+                wizard.category_id.ids
+            ))
+
+        # Product Filter
+        if wizard.product_id:
+            domain.append((
+                'product_id',
+                'in',
+                wizard.product_id.ids
+            ))
 
         move_lines = self.env['stock.move.line'].search(
             domain,
             order='date asc, id asc'
         )
 
-        # Group move lines by stock move.
-        # This prevents Order Qty from being repeated
-        # when one stock move has multiple move lines.
-
+        # Group move lines by stock move
         move_data = {}
 
         for line in move_lines:
@@ -68,7 +109,7 @@ class TransferOrderReport(models.AbstractModel):
                     'order_qty': move.product_uom_qty,
                     'delivered_qty': 0.0,
                     'uom': move.product_uom.name,
-                    'price': move.product_id.lst_price,
+                    'price': move.product_id.standard_price,
                 }
 
             delivered_qty = line.quantity
